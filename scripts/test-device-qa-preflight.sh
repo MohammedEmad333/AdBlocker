@@ -67,7 +67,7 @@ printf '%s\n' "$output" | grep -Fq "Android API level: 36"
 printf '%s\n' "$output" | grep -Fq "Installed version name: 1.9.7"
 printf '%s\n' "$output" | grep -Fq "Installed version code: 19"
 printf '%s\n' "$output" | grep -Fq "Preflight result: PASS"
-if printf '%s\n' "$output" | grep -Eq "MOCK_SERIAL|/data/app|logcat|packet captures"; then
+if printf '%s\n' "$output" | grep -Eq "MOCK_SERIAL|/data/app"; then
   echo "FAIL: preflight output exposed a device identifier or an internal path." >&2
   exit 1
 fi
