@@ -140,6 +140,11 @@ public class AdBlockVpnService extends VpnService {
         if (!isRunning) { lastFailureCause = DnsIssue.Cause.NONE; lastDohFailure = null; }
     }
 
+    /** Restarts the answered/timeout/error ratio; query and block totals are kept. */
+    static void resetAnswerHealth() {
+        answered.set(0); timeouts.set(0); errors.set(0);
+    }
+
     /** Builds a flags-only view of the current state for {@link DnsIssue}. */
     static DnsIssue.Snapshot issueSnapshot(BlocklistRefreshStatus.Outcome lastRefresh) {
         DnsIssue.Snapshot s = new DnsIssue.Snapshot();
@@ -903,12 +908,15 @@ public class AdBlockVpnService extends VpnService {
                         // publish a stale result before processing that event.
                         if (resolverRefreshQueue.hasPending()) continue;
                         if (dohEnabled ? secured : dns != null) {
+                            boolean recoveredFromOutage = !sessionResolverReady;
                             underlying = candidate;
                             upstream = dns;
                             dohHealthy = secured;
                             upstreamInfo = dohEnabled ? DohProvider.label(activeDohProvider) + " DoH" : dns.getHostAddress();
                             consecutiveFailures.set(0);
                             publishResolverState();
+                            // Failures from the outage say nothing about the new network.
+                            if (recoveredFromOutage) resetAnswerHealth();
                             try {
                                 setUnderlyingNetworks(new Network[]{candidate});
                             } catch (RuntimeException e) {

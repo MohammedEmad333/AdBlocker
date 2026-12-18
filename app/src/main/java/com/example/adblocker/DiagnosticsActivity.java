@@ -149,7 +149,7 @@ public final class DiagnosticsActivity extends AppCompatActivity {
         long downloaded = settings.lastDownloadedAt();
         in.blocklistAgeDays = downloaded <= 0 ? -1
                 : Math.max(0, (System.currentTimeMillis() - downloaded) / 86_400_000L);
-        in.lastRefresh = settings.latestRefreshOutcome();
+        in.lastRefresh = settings.latestRefreshOutcomeOrNull();
         ClipboardManager clipboard = getSystemService(ClipboardManager.class);
         if (clipboard == null) return;
         clipboard.setPrimaryClip(ClipData.newPlainText(

@@ -92,6 +92,7 @@ public final class MainActivity extends AppCompatActivity {
         // The bar repeats the block-rate text right above it.
         A11y.decorative(blockingProgress);
         A11y.announceChanges(statusText);
+        TextFit.keepWordsWhole(statusText);
 
         findViewById(R.id.settingsButton).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -254,9 +255,9 @@ public final class MainActivity extends AppCompatActivity {
                 ? R.drawable.pill_outline : R.drawable.pill_filled);
         toggleButton.setTextColor(getColor(running || starting ? R.color.text : R.color.ink));
 
-        stoppedCount.setText(String.valueOf(blocked));
-        seenCount.setText(String.valueOf(queried));
-        allowedCount.setText(String.valueOf(allowed));
+        stoppedCount.setText(localNumber(blocked));
+        seenCount.setText(localNumber(queried));
+        allowedCount.setText(localNumber(allowed));
         blockedRate.setText(getString(R.string.block_rate_format, rate));
         blockingProgress.setProgress(rate);
         domainsLoaded.setText(getString(R.string.domains_loaded_format,
@@ -337,5 +338,11 @@ public final class MainActivity extends AppCompatActivity {
                     start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         streamText.setText(text);
+    }
+
+    /** Same digits as the app's other formatted strings (Arabic-Indic in Arabic). */
+    private String localNumber(long value) {
+        return String.format(getResources().getConfiguration().getLocales().get(0),
+                "%d", value);
     }
 }

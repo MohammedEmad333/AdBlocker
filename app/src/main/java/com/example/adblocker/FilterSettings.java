@@ -334,12 +334,24 @@ public final class FilterSettings {
 
     /** The newest finished refresh result, or NO_SOURCES when nothing has run yet. */
     public BlocklistRefreshStatus.Outcome latestRefreshOutcome() {
+        BlocklistRefreshStatus.Outcome outcome = latestRefreshOutcomeOrNull();
+        return outcome == null ? BlocklistRefreshStatus.Outcome.NO_SOURCES : outcome;
+    }
+
+    /** The newest finished refresh result, or null when none has been recorded. */
+    public BlocklistRefreshStatus.Outcome latestRefreshOutcomeOrNull() {
         try {
             return BlocklistRefreshStatus.Outcome.valueOf(
                     prefs.getString(LATEST_REFRESH_RESULT, ""));
         } catch (IllegalArgumentException none) {
-            return BlocklistRefreshStatus.Outcome.NO_SOURCES;
+            return null;
         }
+    }
+
+    /** Records a download attempt made outside the manual and scheduled refresh paths. */
+    public void recordLatestRefresh(BlocklistRefreshStatus.Outcome outcome) {
+        if (outcome == null || outcome == BlocklistRefreshStatus.Outcome.NO_SOURCES) return;
+        prefs.edit().putString(LATEST_REFRESH_RESULT, outcome.name()).apply();
     }
 
     public void failPendingManualRefresh() {
