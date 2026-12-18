@@ -212,4 +212,8 @@
     <string name="diagnostics_report_note">The report only includes app version, protection state, counters and blocklist age. It never includes domains, IP addresses, DNS history, rules or backups.</string>
     <string name="diagnostics_clear">Clear session counters</string>
     <string name="diagnostics_cleared">Session counters cleared</string>
+    <string name="a11y_log_rule_allow">Always allow %1$s</string>
+    <string name="a11y_log_rule_block">Block %1$s</string>
+    <string name="a11y_log_allow_15_minutes">Allow %1$s for 15 minutes</string>
+    <string name="a11y_log_allow_one_hour">Allow %1$s for 1 hour</string>
 </resources>

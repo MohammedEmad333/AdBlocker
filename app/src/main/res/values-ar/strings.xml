@@ -212,4 +212,8 @@
     <string name="diagnostics_report_note">يتضمن التقرير إصدار التطبيق وحالة الحماية والعدادات وعمر قوائم الحجب فقط. لا يتضمن أبدًا النطاقات أو عناوين IP أو سجل DNS أو القواعد أو النسخ الاحتياطية.</string>
     <string name="diagnostics_clear">مسح عدادات الجلسة</string>
     <string name="diagnostics_cleared">تم مسح عدادات الجلسة</string>
+    <string name="a11y_log_rule_allow">السماح دائمًا بـ %1$s</string>
+    <string name="a11y_log_rule_block">حظر %1$s</string>
+    <string name="a11y_log_allow_15_minutes">السماح بـ %1$s لمدة 15 دقيقة</string>
+    <string name="a11y_log_allow_one_hour">السماح بـ %1$s لمدة ساعة</string>
 </resources>
