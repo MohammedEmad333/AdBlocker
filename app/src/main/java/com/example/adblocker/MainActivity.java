@@ -83,6 +83,16 @@ public final class MainActivity extends AppCompatActivity {
         pauseButton = findViewById(R.id.pauseButton);
         pauseHint = findViewById(R.id.pauseHint);
 
+        A11y.heading(findViewById(R.id.appTitle), findViewById(R.id.sessionHeading),
+                findViewById(R.id.trendsHeading), findViewById(R.id.topBlockedHeading),
+                findViewById(R.id.recentHeading));
+        A11y.group(findViewById(R.id.blockedTile));
+        A11y.group(findViewById(R.id.allowedTile));
+        A11y.group(findViewById(R.id.lookupsTile));
+        // The bar repeats the block-rate text right above it.
+        A11y.decorative(blockingProgress);
+        A11y.announceChanges(statusText);
+
         findViewById(R.id.settingsButton).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.diagnosticsButton).setOnClickListener(v ->

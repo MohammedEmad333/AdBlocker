@@ -46,7 +46,7 @@ public final class DiagnosticsActivity extends AppCompatActivity {
         back.setText(R.string.diagnostics_back);
         back.setOnClickListener(v -> finish());
         root.addView(back);
-        addText(root, getString(R.string.diagnostics_title), 24);
+        A11y.heading(addText(root, getString(R.string.diagnostics_title), 24));
         state = addText(root, "", 18);
         issue = addText(root, "", 17);
         issue.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);

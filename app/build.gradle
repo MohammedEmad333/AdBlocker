@@ -10,8 +10,8 @@ android {
         applicationId "com.example.adblocker"
         minSdk 26
         targetSdk 36
-        versionCode 21
-        versionName "1.9.9"
+        versionCode 22
+        versionName "1.10.0"
     }
 
     // Only sign release builds when all 4 credentials are provided via environment.
@@ -65,4 +65,9 @@ dependencies {
     // OkHttp binds every HTTPS connection to DNS results validated at connect time.
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     testImplementation 'junit:junit:4.13.2'
+}
+
+// AccessibilityResourcesTest reads layout and string XML directly; rerun it when they change.
+tasks.withType(Test).configureEach {
+    inputs.dir('src/main/res').withPathSensitivity(PathSensitivity.RELATIVE)
 }

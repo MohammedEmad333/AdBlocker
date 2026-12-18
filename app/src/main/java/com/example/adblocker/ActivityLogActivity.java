@@ -52,6 +52,8 @@ public final class ActivityLogActivity extends AppCompatActivity {
         filters = findViewById(R.id.logFilters);
         summary = findViewById(R.id.logSummary);
         results = findViewById(R.id.logEntries);
+        A11y.heading(findViewById(R.id.logTitle));
+        A11y.announceChanges(summary);
         undoButton = findViewById(R.id.logUndoRuleButton);
         undoButton.setOnClickListener(v -> undoLastRule());
         search.addTextChangedListener(new TextWatcher() {
@@ -140,12 +142,16 @@ public final class ActivityLogActivity extends AppCompatActivity {
             boolean allow = row.blocked;
             rule.setText(allow ? R.string.log_rule_allow : R.string.log_rule_block);
             rule.setAllCaps(false);
+            rule.setContentDescription(getString(allow
+                    ? R.string.a11y_log_rule_allow : R.string.a11y_log_rule_block, row.domain));
             rule.setOnClickListener(v -> changeRule(row.domain, allow));
             item.addView(rule);
             if (row.blocked && AdBlockVpnService.isRunning) {
                 Button fifteen = new Button(this);
                 fifteen.setText(R.string.log_allow_15_minutes);
                 fifteen.setAllCaps(false);
+                fifteen.setContentDescription(getString(
+                        R.string.a11y_log_allow_15_minutes, row.domain));
                 fifteen.setOnClickListener(v -> allowTemporarily(
                         row.domain, TemporaryDomainAllowlist.FIFTEEN_MINUTES));
                 item.addView(fifteen);
@@ -153,6 +159,8 @@ public final class ActivityLogActivity extends AppCompatActivity {
                 Button hour = new Button(this);
                 hour.setText(R.string.log_allow_one_hour);
                 hour.setAllCaps(false);
+                hour.setContentDescription(getString(
+                        R.string.a11y_log_allow_one_hour, row.domain));
                 hour.setOnClickListener(v -> allowTemporarily(
                         row.domain, TemporaryDomainAllowlist.ONE_HOUR));
                 item.addView(hour);

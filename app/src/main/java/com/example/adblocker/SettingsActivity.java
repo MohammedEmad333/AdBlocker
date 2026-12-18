@@ -196,7 +196,7 @@ public final class SettingsActivity extends AppCompatActivity {
         Button back = button(getString(R.string.settings_back));
         back.setOnClickListener(v -> finish());
         root.addView(back);
-        label(getString(R.string.settings_title), 26, R.color.text);
+        A11y.heading(label(getString(R.string.settings_title), 26, R.color.text));
         label(getString(R.string.settings_description), 13, R.color.muted);
         languageSelector();
 
@@ -224,8 +224,10 @@ public final class SettingsActivity extends AppCompatActivity {
         });
         root.addView(encrypted);
         label(getString(R.string.settings_doh_explain), 12, R.color.muted);
-        label(getString(R.string.settings_doh_provider_label), 14, R.color.text);
+        TextView dohProviderLabel = label(
+                getString(R.string.settings_doh_provider_label), 14, R.color.text);
         Spinner dohProviderSpinner = new Spinner(this);
+        A11y.label(dohProviderLabel, dohProviderSpinner);
         String[] providerIds = {
                 DohProvider.CLOUDFLARE, DohProvider.GOOGLE, DohProvider.QUAD9
         };
@@ -323,9 +325,10 @@ public final class SettingsActivity extends AppCompatActivity {
         root.addView(refresh);
         label(getString(R.string.settings_https_hint), 12, R.color.muted);
         autoRefreshSettings();
-        section(getString(R.string.settings_custom_source_title));
+        TextView customHeading = section(getString(R.string.settings_custom_source_title));
         label(getString(R.string.settings_custom_source_caution), 12, R.color.muted);
         EditText customSource = new EditText(this);
+        A11y.label(customHeading, customSource);
         customSource.setHint(R.string.settings_custom_source_hint);
         customSource.setTextColor(getColor(R.color.text));
         customSource.setHintTextColor(getColor(R.color.muted));
@@ -403,9 +406,11 @@ public final class SettingsActivity extends AppCompatActivity {
             }
         });
         root.addView(auto);
-        label(getString(R.string.settings_auto_refresh_frequency), 14, R.color.text);
+        TextView frequencyLabel = label(
+                getString(R.string.settings_auto_refresh_frequency), 14, R.color.text);
 
         Spinner frequency = new Spinner(this);
+        A11y.label(frequencyLabel, frequency);
         String[] frequencyIds = {AutoRefreshPolicy.DAILY, AutoRefreshPolicy.WEEKLY};
         String[] names = {getString(R.string.settings_auto_refresh_daily),
                 getString(R.string.settings_auto_refresh_weekly)};
@@ -546,13 +551,14 @@ public final class SettingsActivity extends AppCompatActivity {
     }
 
     private void domainEditor(String heading, boolean allow) {
-        section(heading);
+        TextView title = section(heading);
         LinearLayout area = new LinearLayout(this);
         area.setOrientation(LinearLayout.VERTICAL);
         root.addView(area);
 
         EditText input = new EditText(this);
         input.setHint("example.com");
+        A11y.label(title, input);
         input.setHintTextColor(getColor(R.color.muted));
         input.setTextColor(getColor(R.color.text));
         input.setSingleLine(true);
@@ -675,8 +681,9 @@ public final class SettingsActivity extends AppCompatActivity {
 
     /** Language selection uses AndroidX AppCompat app locales on Android 8+. */
     private void languageSelector() {
-        section(getString(R.string.settings_language));
+        TextView title = section(getString(R.string.settings_language));
         Spinner spinner = new Spinner(this);
+        A11y.label(title, spinner);
         String[] names = {
                 getString(R.string.language_system),
                 getString(R.string.language_arabic),
@@ -702,11 +709,13 @@ public final class SettingsActivity extends AppCompatActivity {
         root.addView(spinner);
     }
 
-    private void section(String heading) {
+    private TextView section(String heading) {
         TextView label = label(heading, 18, R.color.amber);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) label.getLayoutParams();
         params.topMargin = dp(26);
         label.setLayoutParams(params);
+        A11y.heading(label);
+        return label;
     }
 
     private TextView label(String value, int size, int color) {
