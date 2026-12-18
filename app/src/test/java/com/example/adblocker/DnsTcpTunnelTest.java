@@ -5,7 +5,7 @@ import java.util.Arrays;
 import static org.junit.Assert.*;
 
 public class DnsTcpTunnelTest {
-    private static byte[] client(int family, int port, long seq, long ack, int flags, byte[] payload) {
+    static byte[] client(int family, int port, long seq, long ack, int flags, byte[] payload) {
         int ip = family == 4 ? 20 : 40;
         byte[] b = new byte[ip + 20 + payload.length];
         if (family == 4) {

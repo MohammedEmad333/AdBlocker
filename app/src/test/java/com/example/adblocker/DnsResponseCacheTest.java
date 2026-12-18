@@ -4,7 +4,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class DnsResponseCacheTest {
-    private static byte[] answer(byte[] query, long ttl) {
+    static byte[] answer(byte[] query, long ttl) {
         return answer(query, ttl, 1);
     }
 

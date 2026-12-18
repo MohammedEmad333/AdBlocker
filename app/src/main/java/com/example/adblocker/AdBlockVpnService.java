@@ -29,7 +29,6 @@ import java.util.Set;
 import java.util.Collections;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -350,9 +349,7 @@ public class AdBlockVpnService extends VpnService {
             Log.i(TAG, "Tunnel up");
 
             // Bounded queue prevents memory growth on slow or unreachable DNS.
-            dnsPool = new ThreadPoolExecutor(POOL_SIZE, POOL_SIZE, 0L,
-                    TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(MAX_PENDING_DNS),
-                    new ThreadPoolExecutor.AbortPolicy());
+            dnsPool = DnsWorkPool.create(POOL_SIZE, MAX_PENDING_DNS);
 
             FileInputStream  in  = new FileInputStream(tunInterface.getFileDescriptor());
             FileOutputStream out = new FileOutputStream(tunInterface.getFileDescriptor());
@@ -642,12 +639,13 @@ public class AdBlockVpnService extends VpnService {
         }
         if (force) new FilterSettings(this).setManualRefreshState(
                 FilterSettings.ManualRefreshState.RUNNING);
-        if (!filterRefreshQueue.request(force)) return;
+        final long ticket = filterRefreshQueue.request(force);
+        if (ticket == FilterRefreshQueue.NO_WORKER) return;
         try {
             scheduler.execute(() -> {
                 try {
                     Boolean next;
-                    while (!stopRequested && (next = filterRefreshQueue.next()) != null) {
+                    while (!stopRequested && (next = filterRefreshQueue.next(ticket)) != null) {
                         try {
                             BlocklistRefreshStatus.Outcome outcome = null;
                             DomainRules.Policy updated;
@@ -659,7 +657,8 @@ public class AdBlockVpnService extends VpnService {
                             } else {
                                 updated = readPolicy(false);
                             }
-                            if (!stopRequested) {
+                            // A worker from a stopped session must not publish into a new one.
+                            if (!stopRequested && filterRefreshQueue.isCurrent(ticket)) {
                                 filterPolicy = updated;
                                 remoteDomainCount = updated.downloadedDomainCount();
                                 Log.i(TAG, "Filter policy refreshed: "
@@ -668,14 +667,16 @@ public class AdBlockVpnService extends VpnService {
                                         FilterSettings.ManualRefreshState.completed(outcome));
                             }
                         } catch (Exception e) {
-                            if (next) new FilterSettings(this).setManualRefreshState(
-                                    FilterSettings.ManualRefreshState.FAILED);
+                            if (next && filterRefreshQueue.isCurrent(ticket))
+                                new FilterSettings(this).setManualRefreshState(
+                                        FilterSettings.ManualRefreshState.FAILED);
                             Log.w(TAG, "Filter refresh failed; keeping previous policy", e);
                         }
                     }
                 } finally {
                     // On cancellation/shutdown the next VPN session starts cleanly.
-                    if (stopRequested) {
+                    // A stale ticket means a newer session already owns the queue.
+                    if (stopRequested && filterRefreshQueue.isCurrent(ticket)) {
                         filterRefreshQueue.reset();
                         new FilterSettings(this).failPendingManualRefresh();
                     }
@@ -890,11 +891,13 @@ public class AdBlockVpnService extends VpnService {
     private void requestResolverRefresh(Network preferred) {
         if (stopRequested || !isRunning) return;
         dnsCache.clear();
-        if (!resolverRefreshQueue.request(preferred)) return;
+        final long ticket = resolverRefreshQueue.request(preferred);
+        if (ticket == ResolverRefreshQueue.NO_WORKER) return;
         Thread recovery = new Thread(() -> {
             try {
                 ResolverRefreshQueue.Request<Network> request;
-                while (!stopRequested && (request = resolverRefreshQueue.next()) != null) {
+                while (!stopRequested
+                        && (request = resolverRefreshQueue.next(ticket)) != null) {
                     try {
                         Network candidate = usableNetwork(request.preferred)
                                 ? request.preferred : pickUnderlying();
@@ -903,7 +906,9 @@ public class AdBlockVpnService extends VpnService {
                         boolean secured = dohEnabled && candidate != null && dohFailure == null;
                         InetAddress dns = dohEnabled || candidate == null
                                 ? null : pickUpstream(candidate);
-                        if (stopRequested) return;
+                        // The VPN stopped, or stopped and restarted, during the probe:
+                        // this result belongs to a finished session.
+                        if (stopRequested || !resolverRefreshQueue.isCurrent(ticket)) return;
                         // A newer network event arrived during DNS probing. Do not
                         // publish a stale result before processing that event.
                         if (resolverRefreshQueue.hasPending()) continue;
@@ -935,7 +940,8 @@ public class AdBlockVpnService extends VpnService {
                     }
                 }
             } finally {
-                if (stopRequested) resolverRefreshQueue.reset();
+                if (stopRequested && resolverRefreshQueue.isCurrent(ticket))
+                    resolverRefreshQueue.reset();
             }
         }, "AdBlockDnsRecovery");
         recovery.setDaemon(true);
