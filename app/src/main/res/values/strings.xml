@@ -189,4 +189,27 @@
     <string name="dashboard_trends_title">DNS decisions over the last hour</string>
     <string name="dashboard_trends_empty">No DNS decisions in this session yet</string>
     <string name="dashboard_trends_row">%1$d–%2$d min ago: %3$d blocked, %4$d passed</string>
+    <string name="issue_none">No problems detected</string>
+    <string name="issue_none_advice">DNS answers are arriving normally.</string>
+    <string name="issue_offline">No internet connection</string>
+    <string name="issue_offline_advice">Connect to Wi-Fi or mobile data. Protection recovers automatically when a network is available.</string>
+    <string name="issue_doh_tls">Secure DNS connection was rejected</string>
+    <string name="issue_doh_tls_advice">The encrypted DNS security check failed. This often happens on Wi-Fi that needs a sign-in page. Sign in to the network, or choose another provider in Settings.</string>
+    <string name="issue_doh_unavailable">Encrypted DNS provider is not answering</string>
+    <string name="issue_doh_unavailable_advice">AdBlocker will not fall back to unencrypted DNS. Try another provider in Settings, or turn encrypted DNS off.</string>
+    <string name="issue_resolver">No DNS server answered</string>
+    <string name="issue_resolver_advice">Neither your network\'s DNS servers nor the public fallbacks responded. Check that the network has internet access, then start protection again.</string>
+    <string name="issue_paused">Blocking is paused</string>
+    <string name="issue_paused_advice">DNS still goes through AdBlocker, but nothing is blocked until the timer ends or you resume.</string>
+    <string name="issue_degraded">Many DNS lookups are failing</string>
+    <string name="issue_degraded_advice">The network may be slow or unstable. AdBlocker retries automatically; if this continues, stop and start protection.</string>
+    <string name="issue_source_failed">Last blocklist update failed</string>
+    <string name="issue_source_failed_advice">Some or all blocklist downloads failed. Previously saved lists are still in use. Try updating again in Settings.</string>
+    <string name="stopped_reason">Stopped: %1$s</string>
+    <string name="diagnostics_issue">Status: %1$s</string>
+    <string name="diagnostics_copy_report">Copy status report</string>
+    <string name="diagnostics_report_copied">Status report copied. It contains no domains or IP addresses.</string>
+    <string name="diagnostics_report_note">The report only includes app version, protection state, counters and blocklist age. It never includes domains, IP addresses, DNS history, rules or backups.</string>
+    <string name="diagnostics_clear">Clear session counters</string>
+    <string name="diagnostics_cleared">Session counters cleared</string>
 </resources>

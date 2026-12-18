@@ -1,5 +1,10 @@
 package com.example.adblocker;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -7,6 +12,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,7 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
  */
 public final class DiagnosticsActivity extends AppCompatActivity {
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private TextView state, transport, counters, downloads, warning;
+    private TextView state, issue, advice, transport, counters, downloads, warning;
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             render();
@@ -42,6 +48,9 @@ public final class DiagnosticsActivity extends AppCompatActivity {
         root.addView(back);
         addText(root, getString(R.string.diagnostics_title), 24);
         state = addText(root, "", 18);
+        issue = addText(root, "", 17);
+        issue.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        advice = addText(root, "", 14);
         transport = addText(root, "", 15);
         counters = addText(root, "", 14);
         downloads = addText(root, "", 14);
@@ -50,6 +59,21 @@ public final class DiagnosticsActivity extends AppCompatActivity {
         refresh.setText(R.string.diagnostics_refresh);
         refresh.setOnClickListener(v -> render());
         root.addView(refresh);
+
+        Button copy = new Button(this);
+        copy.setText(R.string.diagnostics_copy_report);
+        copy.setOnClickListener(v -> copyReport());
+        root.addView(copy);
+        addText(root, getString(R.string.diagnostics_report_note), 13);
+
+        Button clear = new Button(this);
+        clear.setText(R.string.diagnostics_clear);
+        clear.setOnClickListener(v -> {
+            AdBlockVpnService.clearDiagnostics();
+            render();
+            Toast.makeText(this, R.string.diagnostics_cleared, Toast.LENGTH_SHORT).show();
+        });
+        root.addView(clear);
         render();
     }
 
@@ -77,6 +101,10 @@ public final class DiagnosticsActivity extends AppCompatActivity {
             default: resource = R.string.diagnostics_stopped;
         }
         state.setText(getString(R.string.diagnostics_state, getString(resource)));
+        DnsIssue.Kind kind = currentIssue();
+        issue.setText(getString(R.string.diagnostics_issue, getString(DnsIssueText.title(kind))));
+        issue.setTextColor(getColor(kind == DnsIssue.Kind.NONE ? R.color.text : R.color.amber));
+        advice.setText(DnsIssueText.advice(kind));
         transport.setText(getString(R.string.diagnostics_upstream,
                 AdBlockVpnService.upstreamInfo));
         counters.setText(getString(R.string.diagnostics_counters,
@@ -86,6 +114,47 @@ public final class DiagnosticsActivity extends AppCompatActivity {
                 AdBlockVpnService.errors.get()));
         downloads.setText(getString(R.string.diagnostics_domains,
                 AdBlockVpnService.downloadedDomainCount()));
+    }
+
+    private DnsIssue.Kind currentIssue() {
+        return DnsIssue.classify(AdBlockVpnService.issueSnapshot(
+                new FilterSettings(this).latestRefreshOutcome()));
+    }
+
+    /** Copies only on an explicit tap; the text holds no domains, IPs or history. */
+    private void copyReport() {
+        FilterSettings settings = new FilterSettings(this);
+        StatusReport.Input in = new StatusReport.Input();
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            in.appVersionName = info.versionName;
+            in.appVersionCode = Build.VERSION.SDK_INT >= 28
+                    ? info.getLongVersionCode() : info.versionCode;
+        } catch (PackageManager.NameNotFoundException ignored) {}
+        in.androidApi = Build.VERSION.SDK_INT;
+        in.issue = currentIssue();
+        in.health = DnsHealthSummary.assess(
+                AdBlockVpnService.isRunning, AdBlockVpnService.isStarting,
+                AdBlockVpnService.answered.get(), AdBlockVpnService.timeouts.get(),
+                AdBlockVpnService.errors.get());
+        in.dohEnabled = settings.dohEnabled();
+        in.dohProvider = settings.dohProvider();
+        in.dohFailure = AdBlockVpnService.lastDohFailure;
+        in.paused = AdBlockVpnService.protectionPauseRemainingMs() > 0;
+        in.queries = AdBlockVpnService.queriesSeen.get();
+        in.answered = AdBlockVpnService.answered.get();
+        in.timeouts = AdBlockVpnService.timeouts.get();
+        in.errors = AdBlockVpnService.errors.get();
+        in.blocklistDomains = AdBlockVpnService.downloadedDomainCount();
+        long downloaded = settings.lastDownloadedAt();
+        in.blocklistAgeDays = downloaded <= 0 ? -1
+                : Math.max(0, (System.currentTimeMillis() - downloaded) / 86_400_000L);
+        in.lastRefresh = settings.latestRefreshOutcome();
+        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(ClipData.newPlainText(
+                getString(R.string.diagnostics_copy_report), StatusReport.build(in)));
+        Toast.makeText(this, R.string.diagnostics_report_copied, Toast.LENGTH_SHORT).show();
     }
 
     private int dp(int value) {

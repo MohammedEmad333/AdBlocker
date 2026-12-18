@@ -228,9 +228,16 @@ public final class MainActivity extends AppCompatActivity {
             pauseHint.setText(getString(R.string.pause_countdown,
                     (seconds + 59) / 60));
         }
-        upstreamText.setText(running
-                ? getString(R.string.resolver_format, AdBlockVpnService.upstreamInfo)
-                : getString(starting ? R.string.protection_preparing : R.string.protection_prompt));
+        // Explain why DNS is not working before showing the resolver or start prompt.
+        DnsIssue.Kind issue = DnsIssue.classify(AdBlockVpnService.issueSnapshot(null));
+        if (!starting && DnsIssueText.blocksDns(issue)) {
+            String title = getString(DnsIssueText.title(issue));
+            upstreamText.setText(running ? title : getString(R.string.stopped_reason, title));
+        } else {
+            upstreamText.setText(running
+                    ? getString(R.string.resolver_format, AdBlockVpnService.upstreamInfo)
+                    : getString(starting ? R.string.protection_preparing : R.string.protection_prompt));
+        }
         toggleButton.setText(running ? R.string.stop_protection
                 : starting ? R.string.cancel_protection : R.string.start_protection);
         toggleButton.setBackgroundResource(running || starting

@@ -29,7 +29,7 @@ final class DohClient {
 
     static byte[] query(Network network, byte[] dns, int timeoutMs, String provider)
             throws IOException {
-        if (network == null) throw new IOException("No underlying network");
+        if (network == null) throw new NoNetworkException();
         if (dns == null || dns.length < 17 || dns.length > 4096)
             throw new IOException("Invalid DNS query length");
         HttpURLConnection conn = (HttpURLConnection) network
@@ -83,11 +83,21 @@ final class DohClient {
     }
 
     static boolean probe(Network network, String provider) {
+        return probeFailure(network, provider) == null;
+    }
+
+    /** Returns null when the provider answered, otherwise why it did not. */
+    static DohFailure probeFailure(Network network, String provider) {
         try {
             byte[] query = DnsPacket.buildQuery("example.com", 0x4a21);
-            return query(network, query, 4000, provider) != null;
+            return query(network, query, 4000, provider) != null ? null : DohFailure.BAD_RESPONSE;
         } catch (IOException e) {
-            return false;
+            return DohFailure.classify(e);
         }
+    }
+
+    /** Thrown when no non-VPN network is available to carry encrypted DNS. */
+    static final class NoNetworkException extends IOException {
+        NoNetworkException() { super("No underlying network"); }
     }
 }
