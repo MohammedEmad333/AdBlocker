@@ -189,4 +189,27 @@
     <string name="dashboard_trends_title">قرارات تصفية DNS خلال الساعة الأخيرة</string>
     <string name="dashboard_trends_empty">لا توجد قرارات تصفية DNS في هذه الجلسة بعد</string>
     <string name="dashboard_trends_row">قبل %1$d–%2$d دقيقة: %3$d محظور، %4$d غير محظور</string>
+    <string name="issue_none">لا توجد مشاكل</string>
+    <string name="issue_none_advice">استجابات DNS تصل بشكل طبيعي.</string>
+    <string name="issue_offline">لا يوجد اتصال بالإنترنت</string>
+    <string name="issue_offline_advice">اتصل بشبكة Wi-Fi أو بيانات الجوال. تستعيد الحماية عملها تلقائيًا عند توفر شبكة.</string>
+    <string name="issue_doh_tls">تم رفض اتصال DNS الآمن</string>
+    <string name="issue_doh_tls_advice">فشل التحقق الأمني لـ DNS المشفر. يحدث هذا غالبًا في شبكات Wi-Fi التي تتطلب صفحة تسجيل دخول. سجّل الدخول إلى الشبكة أو اختر مزودًا آخر من الإعدادات.</string>
+    <string name="issue_doh_unavailable">مزود DNS المشفر لا يستجيب</string>
+    <string name="issue_doh_unavailable_advice">لن يتحول AdBlocker إلى DNS غير مشفر. جرّب مزودًا آخر من الإعدادات أو أوقف DNS المشفر.</string>
+    <string name="issue_resolver">لم يستجب أي خادم DNS</string>
+    <string name="issue_resolver_advice">لم تستجب خوادم DNS الخاصة بشبكتك ولا الخوادم العامة البديلة. تأكد من أن الشبكة متصلة بالإنترنت، ثم شغّل الحماية مجددًا.</string>
+    <string name="issue_paused">الحجب متوقف مؤقتًا</string>
+    <string name="issue_paused_advice">ما زال DNS يمر عبر AdBlocker، لكن لن يُحجب شيء حتى ينتهي المؤقت أو تستأنف الحماية.</string>
+    <string name="issue_degraded">كثير من طلبات DNS تفشل</string>
+    <string name="issue_degraded_advice">قد تكون الشبكة بطيئة أو غير مستقرة. يعيد AdBlocker المحاولة تلقائيًا؛ إذا استمر ذلك فأوقف الحماية ثم شغّلها.</string>
+    <string name="issue_source_failed">فشل آخر تحديث لقوائم الحجب</string>
+    <string name="issue_source_failed_advice">فشل تنزيل بعض قوائم الحجب أو جميعها. ما زالت القوائم المحفوظة سابقًا مستخدمة. حاول التحديث مجددًا من الإعدادات.</string>
+    <string name="stopped_reason">متوقفة: %1$s</string>
+    <string name="diagnostics_issue">الحالة: %1$s</string>
+    <string name="diagnostics_copy_report">نسخ تقرير الحالة</string>
+    <string name="diagnostics_report_copied">تم نسخ تقرير الحالة. لا يحتوي على نطاقات أو عناوين IP.</string>
+    <string name="diagnostics_report_note">يتضمن التقرير إصدار التطبيق وحالة الحماية والعدادات وعمر قوائم الحجب فقط. لا يتضمن أبدًا النطاقات أو عناوين IP أو سجل DNS أو القواعد أو النسخ الاحتياطية.</string>
+    <string name="diagnostics_clear">مسح عدادات الجلسة</string>
+    <string name="diagnostics_cleared">تم مسح عدادات الجلسة</string>
 </resources>

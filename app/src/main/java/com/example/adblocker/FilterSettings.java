@@ -32,6 +32,8 @@ public final class FilterSettings {
     private static final String AUTO_REFRESH_UNMETERED = "auto_refresh_unmetered";
     private static final String AUTO_REFRESH_LAST_RUN = "auto_refresh_last_run";
     private static final String AUTO_REFRESH_LAST_RESULT = "auto_refresh_last_result";
+    /** Outcome of the most recent finished refresh, manual or scheduled. */
+    private static final String LATEST_REFRESH_RESULT = "latest_refresh_result";
 
     public enum ManualRefreshState {
         NEVER, RUNNING, SUCCESS, PARTIAL, FAILED, NO_SOURCES;
@@ -157,6 +159,7 @@ public final class FilterSettings {
                 .remove(LAST_REFRESH)
                 .remove(AUTO_REFRESH_LAST_RUN)
                 .remove(AUTO_REFRESH_LAST_RESULT)
+                .remove(LATEST_REFRESH_RESULT)
                 .putString(LAST_MANUAL_REFRESH, ManualRefreshState.NEVER.name());
         if (!editor.commit()) throw new IOException("Unable to save imported profile");
     }
@@ -219,9 +222,10 @@ public final class FilterSettings {
     }
 
     public void recordAutoRefresh(BlocklistRefreshStatus.Outcome outcome) {
+        String saved = (outcome == null ? BlocklistRefreshStatus.Outcome.FAILED : outcome).name();
         prefs.edit().putLong(AUTO_REFRESH_LAST_RUN, System.currentTimeMillis())
-                .putString(AUTO_REFRESH_LAST_RESULT,
-                        (outcome == null ? BlocklistRefreshStatus.Outcome.FAILED : outcome).name())
+                .putString(AUTO_REFRESH_LAST_RESULT, saved)
+                .putString(LATEST_REFRESH_RESULT, saved)
                 .apply();
     }
 
@@ -312,7 +316,30 @@ public final class FilterSettings {
     }
 
     public void setManualRefreshState(ManualRefreshState state) {
-        prefs.edit().putString(LAST_MANUAL_REFRESH, state.name()).apply();
+        SharedPreferences.Editor editor = prefs.edit().putString(LAST_MANUAL_REFRESH, state.name());
+        BlocklistRefreshStatus.Outcome outcome = finishedOutcome(state);
+        if (outcome != null) editor.putString(LATEST_REFRESH_RESULT, outcome.name());
+        editor.apply();
+    }
+
+    static BlocklistRefreshStatus.Outcome finishedOutcome(ManualRefreshState state) {
+        switch (state) {
+            case SUCCESS: return BlocklistRefreshStatus.Outcome.SUCCESS;
+            case PARTIAL: return BlocklistRefreshStatus.Outcome.PARTIAL;
+            case FAILED: return BlocklistRefreshStatus.Outcome.FAILED;
+            case NO_SOURCES: return BlocklistRefreshStatus.Outcome.NO_SOURCES;
+            default: return null;
+        }
+    }
+
+    /** The newest finished refresh result, or NO_SOURCES when nothing has run yet. */
+    public BlocklistRefreshStatus.Outcome latestRefreshOutcome() {
+        try {
+            return BlocklistRefreshStatus.Outcome.valueOf(
+                    prefs.getString(LATEST_REFRESH_RESULT, ""));
+        } catch (IllegalArgumentException none) {
+            return BlocklistRefreshStatus.Outcome.NO_SOURCES;
+        }
     }
 
     public void failPendingManualRefresh() {

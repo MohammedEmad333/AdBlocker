@@ -73,6 +73,14 @@ public class AdBlockVpnService extends VpnService {
     public static final AtomicInteger errors      = new AtomicInteger(0);
     public static volatile String upstreamInfo = "-";
 
+    // --- privacy-safe resolver state for user-facing explanations (no hosts or IPs) ---
+    static volatile boolean sessionDohEnabled;
+    static volatile boolean sessionNetworkAvailable;
+    static volatile boolean sessionResolverReady;
+    /** Why the last session stopped or lost DNS; survives the stop so the UI can explain it. */
+    static volatile DnsIssue.Cause lastFailureCause = DnsIssue.Cause.NONE;
+    static volatile DohFailure lastDohFailure;
+
     /** Ephemeral and bounded DNS activity, cleared whenever a VPN session starts. */
     public static final DnsHistory HISTORY = new DnsHistory(512);
     static final DnsSessionTrends SESSION_TRENDS = new DnsSessionTrends();
@@ -124,10 +132,45 @@ public class AdBlockVpnService extends VpnService {
     public static volatile String lastDomain = "-";
     public static volatile String lastError  = "-";
 
+    /** Clears volatile diagnostics only; dashboard totals, rules and history are kept. */
+    public static void clearDiagnostics() {
+        packetsRead.set(0); forwarded.set(0); answered.set(0);
+        timeouts.set(0); errors.set(0);
+        lastError = "-";
+        if (!isRunning) { lastFailureCause = DnsIssue.Cause.NONE; lastDohFailure = null; }
+    }
+
+    /** Builds a flags-only view of the current state for {@link DnsIssue}. */
+    static DnsIssue.Snapshot issueSnapshot(BlocklistRefreshStatus.Outcome lastRefresh) {
+        DnsIssue.Snapshot s = new DnsIssue.Snapshot();
+        s.running = isRunning;
+        s.starting = isStarting;
+        s.paused = protectionPauseRemainingMs() > 0;
+        s.dohEnabled = sessionDohEnabled;
+        s.networkAvailable = sessionNetworkAvailable;
+        s.dohHealthy = sessionResolverReady;
+        s.resolverAvailable = sessionResolverReady;
+        s.cause = lastFailureCause;
+        s.dohFailure = lastDohFailure;
+        s.health = DnsHealthSummary.assess(isRunning, isStarting,
+                answered.get(), timeouts.get(), errors.get());
+        if (lastRefresh != null) s.lastRefresh = lastRefresh;
+        return s;
+    }
+
+    private void publishResolverState() {
+        sessionDohEnabled = dohEnabled;
+        sessionNetworkAvailable = underlying != null;
+        sessionResolverReady = dohEnabled ? dohHealthy : upstream != null;
+        if (sessionResolverReady) lastFailureCause = DnsIssue.Cause.NONE;
+    }
+
     public static void resetStats() {
         blockedCount.set(0); packetsRead.set(0); queriesSeen.set(0);
         forwarded.set(0); answered.set(0); timeouts.set(0); errors.set(0);
         lastDomain = "-"; lastError = "-";
+        lastFailureCause = DnsIssue.Cause.NONE; lastDohFailure = null;
+        sessionNetworkAvailable = false; sessionResolverReady = false;
         HISTORY.clear();
         SESSION_TRENDS.clear();
         QUERY_STATS.reset();
@@ -235,13 +278,18 @@ public class AdBlockVpnService extends VpnService {
             // Do this BEFORE establish(): with no tunnel up yet, these probes
             // go out over the normal network with nothing to interfere.
             underlying = pickUnderlying();
+            sessionDohEnabled = dohEnabled;
             if (dohEnabled) {
                 // Never silently downgrade an opted-in encrypted DNS session.
-                dohHealthy = underlying != null && DohClient.probe(underlying, activeDohProvider);
+                DohFailure failure = DohClient.probeFailure(underlying, activeDohProvider);
+                dohHealthy = failure == null;
                 upstream = null;
                 if (!dohHealthy) {
                     upstreamInfo = "DoH unavailable";
                     lastError = "encrypted DNS unavailable";
+                    lastDohFailure = failure;
+                    lastFailureCause = underlying == null
+                            ? DnsIssue.Cause.NO_NETWORK : DnsIssue.Cause.DOH_FAILED;
                     Log.e(TAG, "DoH probe failed -- refusing unencrypted fallback");
                     stopSelf();
                     return;
@@ -252,12 +300,15 @@ public class AdBlockVpnService extends VpnService {
                 if (upstream == null) {
                     upstreamInfo = "none reachable";
                     lastError = "no DNS server answered";
+                    lastFailureCause = underlying == null
+                            ? DnsIssue.Cause.NO_NETWORK : DnsIssue.Cause.NO_RESOLVER;
                     Log.e(TAG, "No upstream DNS answered -- refusing to start");
                     stopSelf();
                     return;
                 }
                 upstreamInfo = upstream.getHostAddress();
             }
+            publishResolverState();
             if (stopRequested) return;
             Log.i(TAG, "Upstream DNS: " + upstreamInfo);
 
@@ -498,7 +549,9 @@ public class AdBlockVpnService extends VpnService {
                 try {
                     response = DohClient.query(network, request.dns, DNS_TIMEOUT_MS, activeDohProvider);
                     dohHealthy = true;
+                    sessionResolverReady = true;
                 } catch (IOException dohFailure) {
+                    lastDohFailure = DohFailure.classify(dohFailure);
                     // Failed DoH must return SERVFAIL to the TCP client, not
                     // stall the flow or fall back to plaintext port 53.
                     Log.w(TAG, "DoH TCP query unavailable: " + dohFailure.getMessage());
@@ -669,6 +722,7 @@ public class AdBlockVpnService extends VpnService {
                 answered.incrementAndGet();
                 consecutiveFailures.set(0);
                 dohHealthy = true;
+                sessionResolverReady = true;
                 return;
             }
             if (resolver == null) {
@@ -712,12 +766,15 @@ public class AdBlockVpnService extends VpnService {
             consecutiveFailures.set(0);
         } catch (SocketTimeoutException e) {
             timeouts.incrementAndGet();
+            if (dohEnabled) lastDohFailure = DohFailure.TIMEOUT;
             recordUpstreamFailure();
             sendServFail(packet, parsed, out);
         } catch (Exception e) {
             if (!stopRequested) {
                 errors.incrementAndGet();
                 lastError = String.valueOf(e.getMessage());
+                if (dohEnabled && e instanceof IOException)
+                    lastDohFailure = DohFailure.classify((IOException) e);
                 recordUpstreamFailure();
                 sendServFail(packet, parsed, out);
                 Log.w(TAG, "DNS relay failed: " + e.getMessage());
@@ -810,7 +867,10 @@ public class AdBlockVpnService extends VpnService {
 
     private void recordUpstreamFailure() {
         if (stopRequested || consecutiveFailures.incrementAndGet() < 3) return;
-        if (dohEnabled) dohHealthy = false;
+        if (dohEnabled) {
+            dohHealthy = false;
+            sessionResolverReady = false;
+        }
         scheduleResolverRecovery();
     }
 
@@ -833,8 +893,9 @@ public class AdBlockVpnService extends VpnService {
                     try {
                         Network candidate = usableNetwork(request.preferred)
                                 ? request.preferred : pickUnderlying();
-                        boolean secured = dohEnabled && candidate != null
-                                && DohClient.probe(candidate, activeDohProvider);
+                        DohFailure dohFailure = dohEnabled && candidate != null
+                                ? DohClient.probeFailure(candidate, activeDohProvider) : null;
+                        boolean secured = dohEnabled && candidate != null && dohFailure == null;
                         InetAddress dns = dohEnabled || candidate == null
                                 ? null : pickUpstream(candidate);
                         if (stopRequested) return;
@@ -847,6 +908,7 @@ public class AdBlockVpnService extends VpnService {
                             dohHealthy = secured;
                             upstreamInfo = dohEnabled ? DohProvider.label(activeDohProvider) + " DoH" : dns.getHostAddress();
                             consecutiveFailures.set(0);
+                            publishResolverState();
                             try {
                                 setUnderlyingNetworks(new Network[]{candidate});
                             } catch (RuntimeException e) {
@@ -857,6 +919,8 @@ public class AdBlockVpnService extends VpnService {
                             upstream = null;
                             dohHealthy = false;
                             upstreamInfo = dohEnabled ? "DoH unavailable" : "waiting for network";
+                            if (dohFailure != null) lastDohFailure = dohFailure;
+                            publishResolverState();
                         }
                     } catch (RuntimeException e) {
                         Log.w(TAG, "DNS recovery probe failed", e);
