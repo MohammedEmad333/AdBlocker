@@ -71,5 +71,26 @@ public class StatusReportTest {
         assertTrue(report.contains("Transport: plain DNS"));
         assertTrue(report.contains("Blocklist age: never downloaded"));
         assertFalse(report.contains("encrypted DNS failure"));
+        assertTrue(report.contains("Protection: off"));
+        assertFalse(report.contains("DNS answers:"));
+        assertTrue(report.contains("Last blocklist refresh: none recorded"));
+    }
+
+    /** Device QA: an offline session must not read as "Protection: healthy". */
+    @Test public void runningStateAndAnswerHealthAreSeparate() {
+        StatusReport.Input in = sample();
+        in.issue = DnsIssue.Kind.OFFLINE;
+        in.health = DnsHealthSummary.State.HEALTHY;
+        String report = StatusReport.build(in);
+        assertTrue(report.contains("Protection: on\n"));
+        assertTrue(report.contains("DNS answers: healthy"));
+        assertTrue(report.contains("Issue: offline"));
+        assertFalse(report.contains("Protection: healthy"));
+    }
+
+    @Test public void pausedStaysOnTheProtectionLine() {
+        StatusReport.Input in = sample();
+        in.paused = true;
+        assertTrue(StatusReport.build(in).contains("Protection: on, blocking paused"));
     }
 }

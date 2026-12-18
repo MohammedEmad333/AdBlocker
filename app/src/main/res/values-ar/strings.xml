@@ -44,7 +44,7 @@
     <string name="log_allowed">مسموح</string>
     <string name="log_empty">لا توجد طلبات DNS مطابقة</string>
     <string name="log_rule_allow">السماح بهذا النطاق دائمًا</string>
-    <string name="log_allow_15_minutes">السماح لمدة 15 دقيقة</string>
+    <string name="log_allow_15_minutes">السماح لمدة ١٥ دقيقة</string>
     <string name="log_allow_one_hour">السماح لمدة ساعة</string>
     <string name="log_temp_saved">تم تفعيل السماح المؤقت للنطاق %1$s</string>
     <string name="log_temp_unavailable">شغّل الحماية لتفعيل السماح المؤقت</string>
@@ -89,12 +89,12 @@
     <string name="settings_refresh_failed">فشل تنزيل القوائم، وتم الاحتفاظ بالنسخ المخزنة.</string>
     <string name="settings_refresh_disabled">فعّل مصدر حجب واحدًا على الأقل قبل التحديث.</string>
     <string name="settings_https_hint">تستخدم المصادر HTTPS، وتبقى النسخة السابقة عند فشل التحديث.</string>
-    <string name="settings_custom_source_title">قوائم HTTPS مخصصة (حتى 3)</string>
+    <string name="settings_custom_source_title">قوائم HTTPS مخصصة (حتى ٣)</string>
     <string name="settings_custom_source_count">%1$d نطاقات مخزنة</string>
     <string name="settings_custom_source_last">آخر تنزيل: %1$s</string>
     <string name="settings_custom_source_never">لم يتم التنزيل بعد</string>
     <string name="settings_custom_source_added">أُضيف المصدر، حدّث القوائم لتنزيله</string>
-    <string name="settings_custom_source_limit">رابط غير صالح أو مكرر أو تجاوز حد 3 مصادر</string>
+    <string name="settings_custom_source_limit">رابط غير صالح أو مكرر أو تجاوز حد ٣ مصادر</string>
     <string name="settings_custom_source_disabled">المصدر معطّل</string>
     <string name="settings_custom_source_toggle">تفعيل مصدر HTTPS هذا</string>
     <string name="settings_custom_source_remove_item">حذف هذا المصدر</string>
@@ -120,7 +120,7 @@
     <string name="settings_rules_replace">استبدال القواعد</string>
     <string name="settings_rules_merge">دمج القواعد</string>
     <string name="settings_rules_merge_preview">الدمج: %1$d قواعد سماح جديدة، %2$d قواعد حظر جديدة، %3$d تعارضات. تُحفظ القواعد الحالية عند التعارض.</string>
-    <string name="settings_rules_merge_limit">يتجاوز الدمج حد 2000 قاعدة؛ لم يتم تغيير أي قاعدة</string>
+    <string name="settings_rules_merge_limit">يتجاوز الدمج حد ٢٠٠٠ قاعدة؛ لم يتم تغيير أي قاعدة</string>
     <string name="settings_rules_explain">يشمل الملف قواعد النطاقات المخصصة فقط ولا يشمل سجل DNS. تُفحص كل القواعد قبل استبدالها.</string>
     <string name="settings_domain_error">أدخل نطاقًا فقط مثل example.com</string>
     <string name="settings_no_domains">لا توجد نطاقات مخصصة</string>
@@ -165,9 +165,9 @@
     <string name="resume_protection">استئناف الحجب الآن</string>
     <string name="pause_protection_title">إيقاف حجب DNS مؤقتًا</string>
     <string name="pause_protection_warning">ستستمر طلبات DNS عبر VPN، لكن الحجب سيتوقف حتى انتهاء المدة. ينتهي الإيقاف المؤقت إذا أعيد تشغيل VPN.</string>
-    <string name="pause_5_minutes">5 دقائق</string>
-    <string name="pause_15_minutes">15 دقيقة</string>
-    <string name="pause_30_minutes">30 دقيقة</string>
+    <string name="pause_5_minutes">٥ دقائق</string>
+    <string name="pause_15_minutes">١٥ دقيقة</string>
+    <string name="pause_30_minutes">٣٠ دقيقة</string>
     <string name="pause_countdown">يستأنف الحجب تلقائيًا خلال نحو %1$d دقيقة</string>
     <string name="pause_warning_inline">الحجب معطّل مؤقتًا وسيعود تلقائيًا.</string>
     <string name="dashboard_lists_never_updated">لم يتم تنزيل قوائم الحجب بعد</string>
@@ -214,6 +214,6 @@
     <string name="diagnostics_cleared">تم مسح عدادات الجلسة</string>
     <string name="a11y_log_rule_allow">السماح دائمًا بـ %1$s</string>
     <string name="a11y_log_rule_block">حظر %1$s</string>
-    <string name="a11y_log_allow_15_minutes">السماح بـ %1$s لمدة 15 دقيقة</string>
+    <string name="a11y_log_allow_15_minutes">السماح بـ %1$s لمدة ١٥ دقيقة</string>
     <string name="a11y_log_allow_one_hour">السماح بـ %1$s لمدة ساعة</string>
 </resources>

@@ -72,6 +72,22 @@ public class AccessibilityResourcesTest {
         assertEquals("Arabic strings without English source", new TreeSet<String>(), extra);
     }
 
+    /** Device QA: Arabic text mixed "5 دقائق" with "١٢"; keep one digit style. */
+    @Test public void arabicStringsUseArabicIndicDigits() throws Exception {
+        String xml = new String(java.nio.file.Files.readAllBytes(
+                res("values-ar/strings.xml").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        Matcher m = java.util.regex.Pattern.compile(
+                "<string name=\"([^\"]+)\"[^>]*>(.*?)</string>").matcher(xml);
+        Set<String> western = new TreeSet<>();
+        while (m.find()) {
+            String text = m.group(2)
+                    .replaceAll("%\\d+\\$[a-z]|%[a-z]", "")  // format placeholders
+                    .replaceAll("[A-Za-z]+\\d+", "");          // Latin tokens such as IPv4
+            if (text.matches("(?s).*[0-9].*")) western.add(m.group(1));
+        }
+        assertEquals("Arabic strings with Western digits", new TreeSet<String>(), western);
+    }
+
     private static Set<String> names(File strings) throws Exception {
         Set<String> out = new TreeSet<>();
         NodeList nodes = parse(strings).getElementsByTagName("string");

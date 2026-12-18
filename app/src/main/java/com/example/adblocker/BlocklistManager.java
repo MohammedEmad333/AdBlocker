@@ -61,7 +61,12 @@ public class BlocklistManager {
 
     /** Refresh only expired sources unless forced. An offline cache is retained. */
     public Set<String> load(boolean force) {
-        return loadInternal(force, false, null, null);
+        // Expired caches are downloaded here (for example when protection starts);
+        // keep the result so diagnostics do not report that no refresh happened.
+        BlocklistRefreshStatus status = new BlocklistRefreshStatus();
+        Set<String> domains = loadInternal(force, false, status, null);
+        new FilterSettings(context).recordLatestRefresh(status.outcome());
+        return domains;
     }
 
     /** Force an update and report source results, including cached fallbacks. */

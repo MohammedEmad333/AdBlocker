@@ -23,7 +23,8 @@ final class StatusReport {
         int blocklistDomains;
         /** Whole days since the last successful blocklist download, or -1 if never. */
         long blocklistAgeDays = -1;
-        BlocklistRefreshStatus.Outcome lastRefresh = BlocklistRefreshStatus.Outcome.NO_SOURCES;
+        /** Null when no refresh result has been recorded yet. */
+        BlocklistRefreshStatus.Outcome lastRefresh;
     }
 
     private StatusReport() {}
@@ -33,7 +34,10 @@ final class StatusReport {
         line(out, "AdBlocker status report");
         line(out, "App: " + safeVersion(in.appVersionName) + " (" + in.appVersionCode + ")");
         line(out, "Android API: " + in.androidApi);
-        line(out, "Protection: " + name(in.health) + (in.paused ? ", blocking paused" : ""));
+        line(out, "Protection: " + protection(in.health) + (in.paused ? ", blocking paused" : ""));
+        if (in.health != DnsHealthSummary.State.STOPPED
+                && in.health != DnsHealthSummary.State.STARTING)
+            line(out, "DNS answers: " + name(in.health));
         line(out, "Issue: " + name(in.issue));
         line(out, "Transport: " + (in.dohEnabled
                 ? "encrypted DNS (" + DohProvider.label(in.dohProvider) + ")" : "plain DNS"));
@@ -46,9 +50,20 @@ final class StatusReport {
         line(out, "Blocklist domains: " + Math.max(0, in.blocklistDomains));
         line(out, "Blocklist age: " + (in.blocklistAgeDays < 0
                 ? "never downloaded" : in.blocklistAgeDays + " day(s)"));
-        line(out, "Last blocklist refresh: " + name(in.lastRefresh));
+        line(out, "Last blocklist refresh: " + (in.lastRefresh == null
+                ? "none recorded" : name(in.lastRefresh)));
         out.append("Not included: domains, IP addresses, DNS history, rules, backups.");
         return out.toString();
+    }
+
+    /** Whether the VPN runs; DNS answer health is reported on its own line. */
+    private static String protection(DnsHealthSummary.State health) {
+        if (health == null) return "unknown";
+        switch (health) {
+            case STOPPED: return "off";
+            case STARTING: return "starting";
+            default: return "on";
+        }
     }
 
     private static void line(StringBuilder out, String text) {
