@@ -145,8 +145,14 @@ public class BlocklistManager {
                 settings.markDownloaded();
                 if (status != null) status.recordSuccess();
             } catch (IOException e) {
-                if (status != null) status.recordFailure();
-                Log.w(TAG, "Failed to update " + fileName + ": " + e.getMessage());
+                // Stopping protection or the job interrupts the download: not a failure.
+                boolean cancelled = e instanceof java.io.InterruptedIOException
+                        || !BlocklistRefreshGuard.isActive(stillAllowed);
+                if (status != null) {
+                    if (cancelled) status.recordCancelled(); else status.recordFailure();
+                }
+                Log.w(TAG, (cancelled ? "Cancelled update of " : "Failed to update ")
+                        + fileName + ": " + e.getMessage());
             }
         }
 

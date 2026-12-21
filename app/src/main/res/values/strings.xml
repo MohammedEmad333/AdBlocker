@@ -67,7 +67,7 @@
     <string name="settings_privacy_history_hint">Turning this off erases current DNS history and stops recording new events. Protection and aggregate counters continue. It can be re-enabled at any time.</string>
     <string name="settings_sources">Blocklist sources</string>
     <string name="settings_dns_transport_title">DNS transport</string>
-    <string name="settings_doh_enable">Encrypt outgoing DNS using Cloudflare DoH</string>
+    <string name="settings_doh_enable">Encrypt outgoing DNS (DNS over HTTPS)</string>
     <string name="settings_doh_explain">Optional. Queries handled by this VPN are sent over HTTPS. If DoH is unavailable, protection does not switch to unencrypted DNS automatically. Restart protection after changing.</string>
     <string name="settings_doh_restart">Restart protection to apply DNS transport change</string>
     <string name="settings_doh_provider_label">Encrypted DNS provider (restart to apply)</string>
@@ -90,7 +90,6 @@
     <string name="settings_refresh_disabled">Enable a blocklist source before refreshing.</string>
     <string name="settings_https_hint">Sources use HTTPS and retain the old cache if updates fail.</string>
     <string name="settings_custom_source_title">Custom HTTPS blocklists (up to 3)</string>
-    <string name="settings_custom_source_count">%1$d cached domains</string>
     <string name="settings_custom_source_last">Last downloaded: %1$s</string>
     <string name="settings_custom_source_never">Not downloaded yet</string>
     <string name="settings_custom_source_added">Source added; refresh to download</string>
@@ -111,7 +110,7 @@
     <string name="settings_backup_title">Back up domain rules</string>
     <string name="settings_rules_export">Export allowed and blocked domains</string>
     <string name="settings_rules_import">Import domain rules from a file</string>
-    <string name="settings_rules_import_confirm">Replace your existing allow and block rules with %1$d allowed and %2$d blocked domains? App exclusions remain unchanged.</string>
+    <string name="settings_rules_import_confirm">Replace your existing allow and block rules with %1$s allowed and %2$s blocked? App exclusions remain unchanged.</string>
     <string name="settings_rules_exported">Rules exported successfully</string>
     <string name="settings_rules_imported">Rules imported successfully</string>
     <string name="settings_rules_invalid">Invalid rules file. No existing rules were changed.</string>
@@ -180,7 +179,7 @@
     <string name="settings_profile_export">Export all settings</string>
     <string name="settings_profile_import">Import all settings</string>
     <string name="settings_profile_import_title">Replace current settings?</string>
-    <string name="settings_profile_import_confirm">The file contains %1$d custom domain rules, %2$d excluded apps and %3$d custom HTTPS list sources. Import replaces ALL current settings. DNS transport and app exclusions require restarting VPN. Downloaded lists and DNS history are not imported.</string>
+    <string name="settings_profile_import_confirm">The file contains %1$s, %2$s and %3$s. Import replaces ALL current settings. DNS transport and app exclusions require restarting VPN. Downloaded lists and DNS history are not imported.</string>
     <string name="settings_profile_restore">Replace settings</string>
     <string name="settings_profile_exported">Complete settings backup exported</string>
     <string name="settings_profile_export_failed">Could not export settings backup</string>
@@ -216,4 +215,25 @@
     <string name="a11y_log_rule_block">Block %1$s</string>
     <string name="a11y_log_allow_15_minutes">Allow %1$s for 15 minutes</string>
     <string name="a11y_log_allow_one_hour">Allow %1$s for 1 hour</string>
+    <string name="settings_refresh_cancelled">Download stopped before it finished. Existing cached lists were kept.</string>
+    <plurals name="count_domains">
+        <item quantity="one">%d domain</item>
+        <item quantity="other">%d domains</item>
+    </plurals>
+    <plurals name="count_domain_rules">
+        <item quantity="one">%d custom domain rule</item>
+        <item quantity="other">%d custom domain rules</item>
+    </plurals>
+    <plurals name="count_excluded_apps">
+        <item quantity="one">%d excluded app</item>
+        <item quantity="other">%d excluded apps</item>
+    </plurals>
+    <plurals name="count_custom_sources">
+        <item quantity="one">%d custom HTTPS list source</item>
+        <item quantity="other">%d custom HTTPS list sources</item>
+    </plurals>
+    <plurals name="settings_custom_source_count">
+        <item quantity="one">%d cached domain</item>
+        <item quantity="other">%d cached domains</item>
+    </plurals>
 </resources>

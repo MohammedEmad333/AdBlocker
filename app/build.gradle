@@ -10,8 +10,8 @@ android {
         applicationId "com.example.adblocker"
         minSdk 26
         targetSdk 36
-        versionCode 24
-        versionName "1.10.2"
+        versionCode 25
+        versionName "1.10.3"
     }
 
     // Only sign release builds when all 4 credentials are provided via environment.

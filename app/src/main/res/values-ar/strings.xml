@@ -67,7 +67,7 @@
     <string name="settings_privacy_history_hint">إيقافه يمسح سجل DNS الحالي ويوقف تسجيل الأحداث الجديدة. تستمر الحماية والعدادات الإجمالية. يمكن إعادة تفعيله في أي وقت.</string>
     <string name="settings_sources">مصادر الحظر</string>
     <string name="settings_dns_transport_title">اتصال DNS</string>
-    <string name="settings_doh_enable">تشفير طلبات DNS الصادرة باستخدام Cloudflare DoH</string>
+    <string name="settings_doh_enable">تشفير طلبات DNS الصادرة (DNS عبر HTTPS)</string>
     <string name="settings_doh_explain">خيار اختياري. تُرسل الاستعلامات التي يعالجها التطبيق عبر HTTPS. عند تعطل DoH لن يتحول تلقائيًا إلى DNS غير مشفر. أعد تشغيل الحماية بعد التغيير.</string>
     <string name="settings_doh_restart">أعد تشغيل الحماية لتطبيق تغيير اتصال DNS</string>
     <string name="settings_doh_provider_label">مزود DNS المشفر (أعد التشغيل للتطبيق)</string>
@@ -90,7 +90,6 @@
     <string name="settings_refresh_disabled">فعّل مصدر حجب واحدًا على الأقل قبل التحديث.</string>
     <string name="settings_https_hint">تستخدم المصادر HTTPS، وتبقى النسخة السابقة عند فشل التحديث.</string>
     <string name="settings_custom_source_title">قوائم HTTPS مخصصة (حتى ٣)</string>
-    <string name="settings_custom_source_count">%1$d نطاقات مخزنة</string>
     <string name="settings_custom_source_last">آخر تنزيل: %1$s</string>
     <string name="settings_custom_source_never">لم يتم التنزيل بعد</string>
     <string name="settings_custom_source_added">أُضيف المصدر، حدّث القوائم لتنزيله</string>
@@ -111,7 +110,7 @@
     <string name="settings_backup_title">النسخ الاحتياطي لقواعد النطاقات</string>
     <string name="settings_rules_export">تصدير النطاقات المسموحة والمحظورة</string>
     <string name="settings_rules_import">استيراد قواعد النطاقات من ملف</string>
-    <string name="settings_rules_import_confirm">هل تريد استبدال قواعد السماح والحظر الحالية بـ %1$d نطاقًا مسموحًا و%2$d نطاقًا محظورًا؟ ستبقى استثناءات التطبيقات دون تغيير.</string>
+    <string name="settings_rules_import_confirm">هل تريد استبدال قواعد السماح والحظر الحالية بـ %1$s مسموحة و%2$s محظورة؟ ستبقى استثناءات التطبيقات دون تغيير.</string>
     <string name="settings_rules_exported">تم تصدير القواعد بنجاح</string>
     <string name="settings_rules_imported">تم استيراد القواعد بنجاح</string>
     <string name="settings_rules_invalid">ملف القواعد غير صالح. لم تتغير القواعد الحالية.</string>
@@ -180,7 +179,7 @@
     <string name="settings_profile_export">تصدير جميع الإعدادات</string>
     <string name="settings_profile_import">استيراد جميع الإعدادات</string>
     <string name="settings_profile_import_title">استبدال الإعدادات الحالية؟</string>
-    <string name="settings_profile_import_confirm">الملف يحتوي على %1$d قاعدة نطاق، و%2$d تطبيق مستثنى، و%3$d مصادر HTTPS مخصصة. سيستبدل الاستيراد كل الإعدادات الحالية. يتطلب تغيير DNS واستثناءات التطبيقات إعادة تشغيل VPN. لا يتم استيراد القوائم المنزلة أو سجل DNS.</string>
+    <string name="settings_profile_import_confirm">الملف يحتوي على %1$s، و%2$s، و%3$s. سيستبدل الاستيراد كل الإعدادات الحالية. يتطلب تغيير DNS واستثناءات التطبيقات إعادة تشغيل VPN. لا يتم استيراد القوائم المنزلة أو سجل DNS.</string>
     <string name="settings_profile_restore">استبدال الإعدادات</string>
     <string name="settings_profile_exported">تم تصدير النسخة الكاملة للإعدادات</string>
     <string name="settings_profile_export_failed">تعذر تصدير نسخة الإعدادات</string>
@@ -216,4 +215,45 @@
     <string name="a11y_log_rule_block">حظر %1$s</string>
     <string name="a11y_log_allow_15_minutes">السماح بـ %1$s لمدة ١٥ دقيقة</string>
     <string name="a11y_log_allow_one_hour">السماح بـ %1$s لمدة ساعة</string>
+    <string name="settings_refresh_cancelled">توقف التنزيل قبل اكتماله. تم الاحتفاظ بالقوائم المخزنة.</string>
+    <plurals name="count_domains">
+        <item quantity="zero">%d نطاق</item>
+        <item quantity="one">نطاق واحد</item>
+        <item quantity="two">نطاقان</item>
+        <item quantity="few">%d نطاقات</item>
+        <item quantity="many">%d نطاقًا</item>
+        <item quantity="other">%d نطاق</item>
+    </plurals>
+    <plurals name="count_domain_rules">
+        <item quantity="zero">%d قاعدة نطاق</item>
+        <item quantity="one">قاعدة نطاق واحدة</item>
+        <item quantity="two">قاعدتا نطاق</item>
+        <item quantity="few">%d قواعد نطاقات</item>
+        <item quantity="many">%d قاعدة نطاق</item>
+        <item quantity="other">%d قاعدة نطاق</item>
+    </plurals>
+    <plurals name="count_excluded_apps">
+        <item quantity="zero">%d تطبيق مستثنى</item>
+        <item quantity="one">تطبيق مستثنى واحد</item>
+        <item quantity="two">تطبيقان مستثنيان</item>
+        <item quantity="few">%d تطبيقات مستثناة</item>
+        <item quantity="many">%d تطبيقًا مستثنى</item>
+        <item quantity="other">%d تطبيق مستثنى</item>
+    </plurals>
+    <plurals name="count_custom_sources">
+        <item quantity="zero">%d مصدر HTTPS مخصص</item>
+        <item quantity="one">مصدر HTTPS مخصص واحد</item>
+        <item quantity="two">مصدرا HTTPS مخصصان</item>
+        <item quantity="few">%d مصادر HTTPS مخصصة</item>
+        <item quantity="many">%d مصدرًا HTTPS مخصصًا</item>
+        <item quantity="other">%d مصدر HTTPS مخصص</item>
+    </plurals>
+    <plurals name="settings_custom_source_count">
+        <item quantity="zero">%d نطاق مخزن</item>
+        <item quantity="one">نطاق مخزن واحد</item>
+        <item quantity="two">نطاقان مخزنان</item>
+        <item quantity="few">%d نطاقات مخزنة</item>
+        <item quantity="many">%d نطاقًا مخزنًا</item>
+        <item quantity="other">%d نطاق مخزن</item>
+    </plurals>
 </resources>

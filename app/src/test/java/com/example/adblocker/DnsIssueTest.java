@@ -96,4 +96,10 @@ public class DnsIssueTest {
         assertEquals(DnsIssue.Kind.values().length, titles.size());
         assertEquals(DnsIssue.Kind.values().length, advice.size());
     }
+
+    @Test public void cancelledRefreshIsNotReportedAsFailedUpdate() {
+        DnsIssue.Snapshot s = runningHealthy(false);
+        s.lastRefresh = BlocklistRefreshStatus.Outcome.CANCELLED;
+        assertEquals(DnsIssue.Kind.NONE, DnsIssue.classify(s));
+    }
 }
