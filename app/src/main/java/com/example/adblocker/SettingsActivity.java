@@ -63,7 +63,8 @@ public final class SettingsActivity extends AppCompatActivity {
                             RuleBackupCodec.Rules parsed = RuleBackupCodec.importRules(in);
                             new AlertDialog.Builder(this)
                                     .setMessage(getString(R.string.settings_rules_import_confirm,
-                                            parsed.allowed.size(), parsed.blocked.size()))
+                                            count(R.plurals.count_domains, parsed.allowed.size()),
+                                            count(R.plurals.count_domains, parsed.blocked.size())))
                                     .setNegativeButton(R.string.settings_rules_cancel, null)
                                     .setNeutralButton(R.string.settings_rules_merge,
                                             (dialog, which) -> previewRuleMerge(parsed))
@@ -98,9 +99,12 @@ public final class SettingsActivity extends AppCompatActivity {
                             new AlertDialog.Builder(this)
                                     .setTitle(R.string.settings_profile_import_title)
                                     .setMessage(getString(R.string.settings_profile_import_confirm,
-                                            parsed.allowed.size() + parsed.blocked.size(),
-                                            parsed.excludedPackages.size(),
-                                            parsed.customSources.size()))
+                                            count(R.plurals.count_domain_rules,
+                                                    parsed.allowed.size() + parsed.blocked.size()),
+                                            count(R.plurals.count_excluded_apps,
+                                                    parsed.excludedPackages.size()),
+                                            count(R.plurals.count_custom_sources,
+                                                    parsed.customSources.size())))
                                     .setNegativeButton(R.string.settings_rules_cancel, null)
                                     .setPositiveButton(R.string.settings_profile_restore,
                                             (dialog, which) -> restoreProfile(parsed))
@@ -314,6 +318,9 @@ public final class SettingsActivity extends AppCompatActivity {
                             case NO_SOURCES:
                                 message = R.string.settings_refresh_disabled;
                                 break;
+                            case CANCELLED:
+                                message = R.string.settings_refresh_cancelled;
+                                break;
                             default:
                                 message = R.string.settings_refresh_failed;
                         }
@@ -469,7 +476,7 @@ public final class SettingsActivity extends AppCompatActivity {
                     .format(new java.util.Date(cache.lastModified()))
                     : getString(R.string.settings_custom_source_never);
             labelIn(area, getString(R.string.settings_custom_source_last, last), 12);
-            labelIn(area, getString(R.string.settings_custom_source_count,
+            labelIn(area, count(R.plurals.settings_custom_source_count,
                     settings.customSourceDomainCount(url)), 12);
 
             Button remove = button(getString(R.string.settings_custom_source_remove_item));
@@ -498,17 +505,31 @@ public final class SettingsActivity extends AppCompatActivity {
                 : getString(R.string.settings_update_time,
                     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                         .format(new java.util.Date(timestamp)));
-        int outcomeLabel;
-        switch (settings.manualRefreshState()) {
-            case RUNNING: outcomeLabel = R.string.settings_downloading; break;
-            case SUCCESS: outcomeLabel = R.string.settings_refresh_finished; break;
-            case PARTIAL: outcomeLabel = R.string.settings_refresh_partial; break;
-            case FAILED: outcomeLabel = R.string.settings_refresh_failed; break;
-            case NO_SOURCES: outcomeLabel = R.string.settings_refresh_disabled; break;
-            default: outcomeLabel = 0;
-        }
+        // Show the newest result from any refresh (manual, scheduled or at start),
+        // so a later successful update replaces an older manual failure.
+        int outcomeLabel = settings.manualRefreshState()
+                == FilterSettings.ManualRefreshState.RUNNING
+                ? R.string.settings_downloading
+                : refreshOutcomeLabel(settings.latestRefreshOutcomeOrNull());
         updateStatus.setText(outcomeLabel == 0 ? downloaded
                 : downloaded + "\n" + getString(outcomeLabel));
+    }
+
+    /** A count with the noun form the language needs (Arabic has six). */
+    private String count(int pluralsId, int n) {
+        return getResources().getQuantityString(pluralsId, n, n);
+    }
+
+    static int refreshOutcomeLabel(BlocklistRefreshStatus.Outcome outcome) {
+        if (outcome == null) return 0;
+        switch (outcome) {
+            case SUCCESS: return R.string.settings_refresh_finished;
+            case PARTIAL: return R.string.settings_refresh_partial;
+            case FAILED: return R.string.settings_refresh_failed;
+            case NO_SOURCES: return R.string.settings_refresh_disabled;
+            case CANCELLED: return R.string.settings_refresh_cancelled;
+            default: return 0;
+        }
     }
 
     private CheckBox sourceToggle(String title, String id) {

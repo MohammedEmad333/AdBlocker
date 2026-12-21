@@ -36,7 +36,7 @@ public final class FilterSettings {
     private static final String LATEST_REFRESH_RESULT = "latest_refresh_result";
 
     public enum ManualRefreshState {
-        NEVER, RUNNING, SUCCESS, PARTIAL, FAILED, NO_SOURCES;
+        NEVER, RUNNING, SUCCESS, PARTIAL, FAILED, NO_SOURCES, CANCELLED;
 
         public static ManualRefreshState parse(String value) {
             if (value == null) return NEVER;
@@ -53,6 +53,7 @@ public final class FilterSettings {
                 case SUCCESS: return SUCCESS;
                 case PARTIAL: return PARTIAL;
                 case NO_SOURCES: return NO_SOURCES;
+                case CANCELLED: return CANCELLED;
                 default: return FAILED;
             }
         }
@@ -328,6 +329,7 @@ public final class FilterSettings {
             case PARTIAL: return BlocklistRefreshStatus.Outcome.PARTIAL;
             case FAILED: return BlocklistRefreshStatus.Outcome.FAILED;
             case NO_SOURCES: return BlocklistRefreshStatus.Outcome.NO_SOURCES;
+            case CANCELLED: return BlocklistRefreshStatus.Outcome.CANCELLED;
             default: return null;
         }
     }
@@ -354,9 +356,10 @@ public final class FilterSettings {
         prefs.edit().putString(LATEST_REFRESH_RESULT, outcome.name()).apply();
     }
 
+    /** A manual download still marked running when protection stopped was cancelled. */
     public void failPendingManualRefresh() {
         if (manualRefreshState() == ManualRefreshState.RUNNING) {
-            setManualRefreshState(ManualRefreshState.FAILED);
+            setManualRefreshState(ManualRefreshState.CANCELLED);
         }
     }
 

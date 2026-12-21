@@ -25,4 +25,13 @@ public class ManualRefreshStateTest {
         assertEquals(FilterSettings.ManualRefreshState.FAILED,
                 FilterSettings.ManualRefreshState.completed(null));
     }
+
+    @Test public void cancelledManualDownloadRoundTrips() {
+        assertEquals(FilterSettings.ManualRefreshState.CANCELLED,
+                FilterSettings.ManualRefreshState.completed(
+                        BlocklistRefreshStatus.Outcome.CANCELLED));
+        assertEquals(BlocklistRefreshStatus.Outcome.CANCELLED,
+                FilterSettings.finishedOutcome(FilterSettings.ManualRefreshState.CANCELLED));
+        assertNull(FilterSettings.finishedOutcome(FilterSettings.ManualRefreshState.RUNNING));
+    }
 }

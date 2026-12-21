@@ -8,6 +8,7 @@ import org.w3c.dom.NodeList;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -77,7 +78,8 @@ public class AccessibilityResourcesTest {
         String xml = new String(java.nio.file.Files.readAllBytes(
                 res("values-ar/strings.xml").toPath()), java.nio.charset.StandardCharsets.UTF_8);
         Matcher m = java.util.regex.Pattern.compile(
-                "<string name=\"([^\"]+)\"[^>]*>(.*?)</string>").matcher(xml);
+                "<(?:string name|item quantity)=\"([^\"]+)\"[^>]*>(.*?)</(?:string|item)>")
+                .matcher(xml);
         Set<String> western = new TreeSet<>();
         while (m.find()) {
             String text = m.group(2)
@@ -86,6 +88,34 @@ public class AccessibilityResourcesTest {
             if (text.matches("(?s).*[0-9].*")) western.add(m.group(1));
         }
         assertEquals("Arabic strings with Western digits", new TreeSet<String>(), western);
+    }
+
+    /** Arabic needs zero/one/two/few/many/other; English needs one/other. */
+    @Test public void pluralsAreTranslatedWithEveryArabicForm() throws Exception {
+        Map<String, Set<String>> english = plurals(res("values/strings.xml"));
+        Map<String, Set<String>> arabic = plurals(res("values-ar/strings.xml"));
+        assertEquals("plurals without Arabic translation", english.keySet(), arabic.keySet());
+        Set<String> arabicForms = new TreeSet<>(java.util.Arrays.asList(
+                "zero", "one", "two", "few", "many", "other"));
+        for (Map.Entry<String, Set<String>> e : english.entrySet()) {
+            assertTrue(e.getKey() + " needs one and other in English",
+                    e.getValue().containsAll(java.util.Arrays.asList("one", "other")));
+            assertEquals(e.getKey() + " Arabic forms", arabicForms, arabic.get(e.getKey()));
+        }
+    }
+
+    private static Map<String, Set<String>> plurals(File strings) throws Exception {
+        Map<String, Set<String>> out = new java.util.TreeMap<>();
+        NodeList nodes = parse(strings).getElementsByTagName("plurals");
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Element plural = (Element) nodes.item(i);
+            Set<String> forms = new TreeSet<>();
+            NodeList items = plural.getElementsByTagName("item");
+            for (int j = 0; j < items.getLength(); j++)
+                forms.add(((Element) items.item(j)).getAttribute("quantity"));
+            out.put(plural.getAttribute("name"), forms);
+        }
+        return out;
     }
 
     private static Set<String> names(File strings) throws Exception {

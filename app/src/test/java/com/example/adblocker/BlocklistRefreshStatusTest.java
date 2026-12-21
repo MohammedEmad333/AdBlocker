@@ -34,4 +34,27 @@ public class BlocklistRefreshStatusTest {
         assertEquals(1, s.successfulSources());
         assertEquals(1, s.failedSources());
     }
+
+    /** Device QA: stopping protection mid-download was reported as a failed update. */
+    @Test public void cancelledDownloadIsNotAFailure() {
+        BlocklistRefreshStatus s = new BlocklistRefreshStatus();
+        s.recordCancelled();
+        s.recordCancelled();
+        assertEquals(BlocklistRefreshStatus.Outcome.CANCELLED, s.outcome());
+        assertEquals(0, s.failedSources());
+    }
+
+    @Test public void cancelAfterSomeSourcesUpdatedIsPartial() {
+        BlocklistRefreshStatus s = new BlocklistRefreshStatus();
+        s.recordSuccess();
+        s.recordCancelled();
+        assertEquals(BlocklistRefreshStatus.Outcome.PARTIAL, s.outcome());
+    }
+
+    @Test public void realFailureWinsOverCancel() {
+        BlocklistRefreshStatus s = new BlocklistRefreshStatus();
+        s.recordFailure();
+        s.recordCancelled();
+        assertEquals(BlocklistRefreshStatus.Outcome.FAILED, s.outcome());
+    }
 }
