@@ -20,6 +20,9 @@ Versioned plain UTF-8 format: ADBLOCKER-PROFILE-V1.
   any existing in-memory DNS events.
 - Downloaded blocklist cache files, historical DNS queries, credentials,
   timestamps and telemetry are **never** included in the backup.
+- If the import switches on exactly the same blocklists as before, the cached
+  lists still match, so their last download time and result are kept. If the
+  set of enabled lists changes, both are cleared so the app asks for an update.
 - Existing ADBLOCKER-RULES-V1 domain-only import/export stays supported as-is.
 
 The backup **is not encrypted**. It contains domains, app identifiers and

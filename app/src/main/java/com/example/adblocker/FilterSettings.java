@@ -142,6 +142,11 @@ public final class FilterSettings {
         if (source == null) throw new IOException("Missing profile");
         ProfileBackupCodec.Profile checked = ProfileBackupCodec.importProfile(
                 new java.io.ByteArrayInputStream(ProfileBackupCodec.exportProfile(source)));
+        // The cached lists still match when the import enables the same sources,
+        // so keep their download time and result instead of reporting "never".
+        boolean sameSources = enabledSources(sourceEnabled(STEVENBLACK), sourceEnabled(ADAWAY),
+                customBlocklistSources()).equals(enabledSources(checked.stevenBlack,
+                checked.adAway, checked.customSources));
         SharedPreferences.Editor editor = prefs.edit()
                 .putStringSet(ALLOW, new HashSet<>(checked.allowed))
                 .putStringSet(BLOCK, new HashSet<>(checked.blocked))
@@ -157,12 +162,25 @@ public final class FilterSettings {
                 .putBoolean(AUTO_REFRESH_ENABLED, checked.autoRefreshEnabled)
                 .putString(AUTO_REFRESH_FREQUENCY, checked.autoRefreshFrequency)
                 .putBoolean(AUTO_REFRESH_UNMETERED, checked.autoRefreshUnmeteredOnly)
-                .remove(LAST_REFRESH)
                 .remove(AUTO_REFRESH_LAST_RUN)
                 .remove(AUTO_REFRESH_LAST_RESULT)
-                .remove(LATEST_REFRESH_RESULT)
                 .putString(LAST_MANUAL_REFRESH, ManualRefreshState.NEVER.name());
+        if (!sameSources) editor.remove(LAST_REFRESH).remove(LATEST_REFRESH_RESULT);
         if (!editor.commit()) throw new IOException("Unable to save imported profile");
+    }
+
+    /** The blocklist sources that are switched on, as one comparable set. */
+    static Set<String> enabledSources(boolean stevenBlack, boolean adAway,
+                                      Map<String, Boolean> customSources) {
+        Set<String> enabled = new HashSet<>();
+        if (stevenBlack) enabled.add("builtin:" + STEVENBLACK);
+        if (adAway) enabled.add("builtin:" + ADAWAY);
+        if (customSources != null) {
+            for (Map.Entry<String, Boolean> source : customSources.entrySet()) {
+                if (Boolean.TRUE.equals(source.getValue())) enabled.add(source.getKey());
+            }
+        }
+        return enabled;
     }
 
     public Set<String> allowedDomains() {
